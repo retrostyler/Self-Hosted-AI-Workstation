@@ -1,144 +1,125 @@
 # Self-Hosted AI Workstation
 
-A personal GPU-powered AI workstation running 10+ open-source LLMs locally — zero cloud cost, full privacy, publicly accessible via Cloudflare Tunnel.
+A GPU-powered personal AI workstation for running language models locally, experimenting with model serving, and accessing them through a browser interface. Designed to reduce dependence on paid inference APIs while retaining the option to use cloud providers when needed.
 
-[![Demo](https://img.shields.io/badge/Live%20Demo-Visit-blue?style=for-the-badge)](https://drive.google.com/file/d/1ySLEu5-VC77qbfSXm1RnrxKlJImO9sKh/view?usp=sharing)
+**[Watch the recorded walkthrough](https://drive.google.com/file/d/1ySLEu5-VC77qbfSXm1RnrxKlJImO9sKh/view?usp=sharing)**
 
-## 📽️ Demo
+## Problem and design goals
 
-> A full walkthrough of the workstation — model switching, local inference speed, and guest access.
+Hosted AI services are convenient, but recurring inference costs, data-handling requirements and limited model control can constrain experimentation. This project explores a local-first alternative using consumer hardware and existing open-source infrastructure.
 
-[Watch Demo Video](https://drive.google.com/file/d/1ySLEu5-VC77qbfSXm1RnrxKlJImO9sKh/view?usp=sharing)
+- Serve multiple downloadable model choices through a common interface.
+- Experiment with local inference speed and hardware constraints.
+- Keep local access separate from optional remote and cloud access.
+- Make setup and startup reproducible.
 
-<!-- OR if you upload to YouTube/Loom -->
+## System architecture
 
+```mermaid
+flowchart LR
+    A[Local browser] --> B[Open WebUI / Docker]
+    R[Authorized remote browser] -. Optional tunnel .-> B
+    B --> C[Ollama runtime]
+    C --> D[RTX 4060 GPU]
+    B -. Optional cloud inference .-> E[Groq / OpenRouter]
+```
 
----
+| Component | Responsibility |
+| --- | --- |
+| Ollama | Local model management and inference |
+| NVIDIA RTX 4060 | GPU acceleration with 8 GB VRAM |
+| Open WebUI | Browser-based model selection and conversation interface |
+| Docker | Isolated application runtime and persistent UI data |
+| Cloudflare Tunnel | Optional remote access without router port forwarding |
+| Groq / OpenRouter | Optional cloud inference and model access |
 
-## ⚡ Performance
+## Prototype observations
 
-| Metric | Value |
-|---|---|
-| GPU | NVIDIA RTX 4060 (8GB VRAM) |
-| Inference Speed | 40+ tokens/sec (local) |
-| Models Running | 10+ simultaneously available |
-| Monthly Cost | ₹0 |
-| Public Access | Via Cloudflare Tunnel |
+| Metric | Reported configuration or result |
+| --- | --- |
+| GPU | NVIDIA RTX 4060, 8 GB VRAM |
+| Local generation speed | 40+ tokens/sec reported in the original project |
+| Model catalog | 10+ model choices reported |
+| Local inference API charges | No per-token provider charges |
+| Remote access | Optional Cloudflare Tunnel |
 
----
+The throughput figure is a prototype observation, not a reproducible benchmark. Results vary by model, quantization, prompt length, context size and runtime configuration. The model catalog describes available choices, not ten models loaded into GPU memory at the same time. Hardware, electricity and optional cloud API costs are separate.
 
-## 🧠 Models Available
+## Example model catalog
 
-| Model | Parameters | Use Case |
-|---|---|---|
-| Llama 3.1 8B | 8B | General purpose |
-| Mistral 7B | 7B | Fast reasoning |
-| Phi-3 Mini | 3.8B | Lightweight tasks |
-| CodeLlama | 7B | Code generation |
+| Model | Parameters | Typical use |
+| --- | ---: | --- |
+| Llama 3.1 | 8B | General instruction following |
+| Mistral | 7B | General-purpose tasks |
+| Phi-3 Mini | 3.8B | Lightweight inference |
+| Code Llama | 7B | Coding assistance |
 | Gemma 2 | 9B | Instruction following |
-| DeepSeek Coder | 6.7B | Code + debugging |
-| *...and more* | | |
+| DeepSeek Coder | 6.7B | Coding assistance |
 
+Model availability, licenses and hardware requirements vary. Use the model variants appropriate to your workload.
 
----
+## Local setup
 
-## 🚀 Setup
+Prerequisites: Windows 10/11, compatible NVIDIA drivers, [Ollama](https://ollama.com), and [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
-### Prerequisites
-- Windows 10/11 with NVIDIA GPU
-- [Ollama](https://ollama.com) installed
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed
-- [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) installed
+### 1. Download models
 
-### Installation
+With Ollama running:
 
-**1. Install Ollama and pull models**
 ```bash
-# Install Ollama from https://ollama.com
 ollama pull llama3.1
 ollama pull mistral
 ollama pull phi3
 ollama pull codellama
 ```
 
-**2. Run Open WebUI with Docker**
+### 2. Start Open WebUI
+
+Run the following in a Bash-compatible shell:
+
 ```bash
 docker run -d \
-  -p 3000:8080 \
+  -p 127.0.0.1:3000:8080 \
   --add-host=host.docker.internal:host-gateway \
+  -e OLLAMA_BASE_URL=http://host.docker.internal:11434 \
   -v open-webui:/app/backend/data \
   --name open-webui \
   --restart always \
   ghcr.io/open-webui/open-webui:main
 ```
 
-**3. Start everything with one click**
+Open http://localhost:3000 and complete the initial account setup. If the UI cannot reach Ollama, check the host connection, firewall and runtime binding; avoid exposing the Ollama API directly to the public internet. For a repeatable deployment, pin a tested image release or digest rather than tracking a mutable tag.
 
-Double-click `start.bat` (see below) or run manually:
+### 3. Restart the local workstation
+
+After the initial setup, ensure Docker Desktop and Ollama are running, then execute:
+
 ```bash
-ollama serve
-cloudflared tunnel --url http://localhost:3000
+docker start open-webui
 ```
 
----
+## Optional remote and cloud access
 
-## 🔁 One-Click Startup Script
+The prototype explored remote access via Cloudflare Tunnel and cloud model APIs in the same interface. Neither is required for local operation.
 
-Save this as `start.bat` and run it as Administrator:
+Before enabling remote access, configure authenticated access, restrict authorized users, review application permissions and disable unintended public signup. A tunnel provides connectivity, not automatic authorization. Keep provider keys outside source control and review provider data-handling terms: cloud-routed requests are no longer local-only.
 
-```bat
-@echo off
-echo =============================
-echo  Starting AI Workstation...
-echo =============================
+## Evaluation roadmap
 
-echo [1/3] Starting Ollama...
-start "" ollama serve
+The next engineering milestone is a reproducible model comparison:
 
-timeout /t 3 /nobreak > nul
+| Dimension | Proposed measurement |
+| --- | --- |
+| Latency | Time to first token and end-to-end response time |
+| Throughput | Generated tokens per second |
+| Resources | Peak VRAM and system RAM |
+| Quality | Fixed task prompts and explicit scoring criteria |
+| Cost | Local electricity estimate versus API usage |
 
-echo [2/3] Starting Open WebUI...
-start "" docker start open-webui
+Record model version, quantization, hardware, context length and runtime version alongside each run. This roadmap is proposed work, not an existing benchmark suite.
 
-timeout /t 5 /nobreak > nul
+## Project scope
 
-echo [3/3] Starting Cloudflare Tunnel...
-start "" cloudflared tunnel --url http://localhost:3000
+This is an integration and deployment prototype built around existing AI infrastructure, not a newly trained foundation model. The repository documents the configuration and lessons from operating a local-first workstation.
 
-echo =============================
-echo  All services started!
-echo  Open WebUI: http://localhost:3000
-echo =============================
-pause
-```
-
----
-
-## 🔗 Cloud API Integrations
-
-In addition to local models, the workstation integrates:
-- **Groq API** — for ultra-fast cloud inference fallback
-- **OpenRouter** — access to 100+ models via unified API
-
-All accessible through the same Open WebUI interface.
-
----
-
-## 🔒 Access Control
-
-- Guest access enabled with read-only permissions
-- Admin panel restricted to local network
-- Cloudflare Tunnel provides HTTPS encryption end-to-end
-- No ports exposed directly through router (zero port forwarding)
-
-## 🛠️ Tech Stack
-
-- **Ollama** — Local LLM runtime with CUDA support
-- **Open WebUI** — Browser-based chat interface
-- **Docker** — Container for Open WebUI
-- **Cloudflare Tunnel** — Secure public exposure without port forwarding
-- **Groq API / OpenRouter** — Cloud fallback APIs
-- **NVIDIA RTX 4060** — GPU for local inference
-
-
-
+[Back to portfolio](https://arhamaqeel.vercel.app/)
