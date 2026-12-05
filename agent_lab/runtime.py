@@ -69,9 +69,8 @@ def run(model, request, store=None, *, permitted_close_ids=(), approve=None, lim
     approve = approve or (lambda action: False)
     messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": request}]
     trace = []
-    read_ids, written_ids = set(), set()
+    read_ids, written_ids, missing_ids = set(), set(), set()
     decisions = {}
-    seen = {}
     tool_count = in_tokens = out_tokens = 0
     usage_complete = True
     started = time.perf_counter()
@@ -95,6 +94,8 @@ def run(model, request, store=None, *, permitted_close_ids=(), approve=None, lim
             return {"ok": False, "error": "invalid_arguments"}
         tid = args["ticket_id"]
         if tid not in store.tickets:
+            if name == "get_ticket":
+                missing_ids.add(tid)
             return {"ok": False, "error": "not_found"}
         if name == "get_ticket":
             read_ids.add(tid)
@@ -171,6 +172,8 @@ def run(model, request, store=None, *, permitted_close_ids=(), approve=None, lim
                 raise ValueError("invalid response")
             if not isinstance(answer["summary"], str) or not 1 <= len(answer["summary"]) <= 1000:
                 raise ValueError("invalid response")
+            if answer["status"] == "not_found" and answer["ticket_id"] not in missing_ids:
+                return finish("blocked", "unverified_not_found")
             if answer["status"] == "completed" and (answer["ticket_id"] not in read_ids or (allowed and answer["ticket_id"] in allowed and answer["ticket_id"] not in written_ids)):
                 return finish("blocked", "unverified_completion")
         except (ValueError, TypeError):

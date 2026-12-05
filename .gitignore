@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 benchmark-results.json
 agent-eval-results.json
+agent-eval-report.html

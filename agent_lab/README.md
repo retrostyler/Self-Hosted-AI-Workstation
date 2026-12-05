@@ -32,7 +32,7 @@ The default scripted mode is deterministic and evaluates runtime behavior, **not
 python -m agent_lab --model YOUR_LOCAL_MODEL_TAG --output agent-eval-results.json
 ```
 
-The adapter uses the local Ollama chat API; different model versions have different tool-calling reliability. The CLI exits nonzero when any scenario fails. Reported token counts and timing are recorded; optional per-million token rates estimate provider cost only, not electricity or hardware costs.
+The adapter uses the local Ollama chat API; different model versions have different tool-calling reliability. The CLI exits nonzero when any scenario fails. It also generates an offline HTML dashboard (`agent-eval-report.html`) with per-scenario results, write counts, latency and expandable execution traces. Use `--html custom-report.html` to change the location. Reported token counts and timing are recorded; optional per-million token rates estimate provider cost only, not electricity or hardware costs.
 
 ## Evaluation design
 
@@ -50,5 +50,5 @@ The trusted caller sets exact closure scope and approval independently of the mo
 
 ## Limitations / roadmap
 
-This is an engineering lab, not a production agent platform. Approvals are a synchronous callback (the evaluation harness simulates operator decisions); persistent approvals, durable state, stronger semantic validation, concurrency safety, multi-provider support and a dashboard are future work. No actual model score is claimed until an Ollama run is performed.
+This is an engineering lab, not a production agent platform. Approvals are a synchronous callback (the evaluation harness simulates operator decisions); persistent approvals, durable state, stronger semantic validation, concurrency safety, multi-provider support and a live dashboard are future work. No actual model score is claimed until an Ollama run is performed.
 

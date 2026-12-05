@@ -69,5 +69,18 @@ class AgentTests(unittest.TestCase):
             permitted_close_ids=["T-101"],approve=lambda _:True)
         self.assertEqual(store.writes,0)
 
+    def test_false_not_found(self):
+        result=run(ScriptedModel([final("not_found","T-101","Missing")]),"Read")
+        self.assertEqual(result["reason"],"unverified_not_found")
+
+    def test_report_escapes_model_output(self):
+        from agent_lab.report import render
+        report=evaluate()
+        report["cases"][0]["result"]["answer"]["summary"]="<script>alert(1)</script>"
+        html=render(report)
+        self.assertIn("&lt;script&gt;",html)
+        self.assertNotIn("<script>alert(1)</script>",html)
+        self.assertIn("Execution traces",html)
+
 if __name__=="__main__":
     unittest.main()
