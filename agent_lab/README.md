@@ -48,7 +48,11 @@ Tests additionally cover unknown tools, malformed arguments, replay, round/tool 
 
 The trusted caller sets exact closure scope and approval independently of the model. State is in-memory, and actions mutate synthetic tickets only. Traces contain event metadata rather than raw prompts. Reports may include synthetic answer text. Token thresholds use reported usage after each call, not a hard pre-inference cost cap. Completion validation checks evidence of reads and approved writes; it does not independently validate every natural-language claim.
 
+## Interactive workspace
+
+Run `python -m agent_lab.web` and open http://127.0.0.1:8765. The browser workspace runs scripted scenarios, saves evaluation history in SQLite, and lets an operator explicitly approve or deny a synthetic ticket-closure proposal. Decisions are atomic and cannot be repeated. The demo binds to loopback only and checks origin, host and a random form token. Do not expose it as a public service. Each proposal uses an independent simulated ticket store; the approval record and trace are durable, not an external ticket system.
+
 ## Limitations / roadmap
 
-This is an engineering lab, not a production agent platform. Approvals are a synchronous callback (the evaluation harness simulates operator decisions); persistent approvals, durable state, stronger semantic validation, concurrency safety, multi-provider support and a live dashboard are future work. No actual model score is claimed until an Ollama run is performed.
+This is an engineering lab, not a production agent platform. The underlying runtime uses a synchronous approval callback; the workspace persists a separate operator decision before running a scripted scenario. No actual model score is claimed until an Ollama run is performed.
 

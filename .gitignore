@@ -3,3 +3,5 @@ __pycache__/
 benchmark-results.json
 agent-eval-results.json
 agent-eval-report.html
+
+agent-workspace.sqlite3*

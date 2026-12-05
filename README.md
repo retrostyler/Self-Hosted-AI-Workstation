@@ -108,6 +108,8 @@ Before enabling remote access, configure authenticated access, restrict authoriz
 
 [Agent Reliability Lab](agent_lab/README.md) is a standalone synthetic tool-calling prototype with validated tool arguments, explicit approval scope, trace events, bounded execution and a repeatable evaluation suite. Run it with `python -m agent_lab` without API keys, or evaluate a supported local Ollama model. Scripted evaluation is not a live-model benchmark.
 
+Launch the interactive local workspace with `python -m agent_lab.web` for durable evaluation history and explicit operator decisions.
+
 ## Evaluation roadmap
 
 A reproducible, local-only benchmark harness is included in [benchmark.py](benchmark.py). Run it with Ollama running and the selected models downloaded:
