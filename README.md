@@ -126,6 +126,8 @@ python -m unittest discover -s tests -v
 
 It records first-response-token latency, total response time, generation throughput from Ollama's evaluation metrics, load time, prompt and generated token counts, failure counts, medians and p95. Each model uses a warmup and fixed synthetic prompts; keep model tags, quantization and hardware comparable. No personal prompts or model-generated text are stored.
 
+For a preview of the output format, see the [explicitly synthetic example report](examples/README.md). It contains fictional models and numbers, not measured performance.
+
 Further evaluation dimensions:
 
 | Dimension | Proposed measurement |
