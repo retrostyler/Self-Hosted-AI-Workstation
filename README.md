@@ -104,6 +104,10 @@ The prototype explored remote access via Cloudflare Tunnel and cloud model APIs 
 
 Before enabling remote access, configure authenticated access, restrict authorized users, review application permissions and disable unintended public signup. A tunnel provides connectivity, not automatic authorization. Keep provider keys outside source control and review provider data-handling terms: cloud-routed requests are no longer local-only.
 
+## Agent reliability and evaluation lab
+
+[Agent Reliability Lab](agent_lab/README.md) is a standalone synthetic tool-calling prototype with validated tool arguments, explicit approval scope, trace events, bounded execution and a repeatable evaluation suite. Run it with `python -m agent_lab` without API keys, or evaluate a supported local Ollama model. Scripted evaluation is not a live-model benchmark.
+
 ## Evaluation roadmap
 
 A reproducible, local-only benchmark harness is included in [benchmark.py](benchmark.py). Run it with Ollama running and the selected models downloaded:
