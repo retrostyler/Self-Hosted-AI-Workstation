@@ -5,3 +5,6 @@ agent-eval-results.json
 agent-eval-report.html
 
 agent-workspace.sqlite3*
+
+rag-eval-results.json
+review-results.json

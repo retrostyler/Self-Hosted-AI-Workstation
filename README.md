@@ -110,6 +110,11 @@ Before enabling remote access, configure authenticated access, restrict authoriz
 
 Launch the interactive local workspace with `python -m agent_lab.web` for durable evaluation history and explicit operator decisions.
 
+## Additional engineering labs
+
+- [Retrieval & grounding evaluation](rag_lab/README.md) — BM25 retrieval, exact evidence validation, abstention and labeled retrieval metrics.
+- [Code review regression lab](review_lab/README.md) — read-only Python AST rules, stable finding fingerprints and baseline regression checks.
+
 ## Evaluation roadmap
 
 A reproducible, local-only benchmark harness is included in [benchmark.py](benchmark.py). Run it with Ollama running and the selected models downloaded:
