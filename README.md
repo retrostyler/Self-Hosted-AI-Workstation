@@ -106,7 +106,16 @@ Before enabling remote access, configure authenticated access, restrict authoriz
 
 ## Evaluation roadmap
 
-The next engineering milestone is a reproducible model comparison:
+A reproducible, local-only benchmark harness is included in [benchmark.py](benchmark.py). Run it with Ollama running and the selected models downloaded:
+
+```bash
+python benchmark.py --model llama3.1 --model mistral --runs 3 --hardware "RTX 4060 8GB" --output benchmark-results.json
+python -m unittest discover -s tests -v
+```
+
+It records first-response-token latency, total response time, generation throughput from Ollama's evaluation metrics, load time, prompt and generated token counts, failure counts, medians and p95. Each model uses a warmup and fixed synthetic prompts; keep model tags, quantization and hardware comparable. No personal prompts or model-generated text are stored.
+
+Further evaluation dimensions:
 
 | Dimension | Proposed measurement |
 | --- | --- |
@@ -116,7 +125,7 @@ The next engineering milestone is a reproducible model comparison:
 | Quality | Fixed task prompts and explicit scoring criteria |
 | Cost | Local electricity estimate versus API usage |
 
-Record model version, quantization, hardware, context length and runtime version alongside each run. This roadmap is proposed work, not an existing benchmark suite.
+Record model version, quantization, hardware, context length and runtime version alongside each run. The benchmark harness implements the latency and throughput measurements. Peak memory, quality scoring and electricity cost remain proposed work. No actual hardware results have been recorded or independently verified for this revision.
 
 ## Project scope
 
