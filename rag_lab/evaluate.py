@@ -16,22 +16,27 @@ CASES=[
     {"query":"What is the capital of Jupiter?","relevant":[],"expected":None}
 ]
 
-def evaluate(k=3):
+def evaluate(k=3, model=None):
+    from .model import select_evidence
     index=Index(DOCUMENTS)
     rows=[]
     for case in CASES:
         hits=index.retrieve(case["query"],k)
-        answer=extractive_answer(case["query"],hits)
+        error=None
+        if model:
+            answer,error=select_evidence(model,case["query"],hits)
+        else:
+            answer=extractive_answer(case["query"],hits)
         valid=validate(answer,hits)
         if case["expected"] is None:
             passed=valid and answer["status"]=="abstain"
         else:
             passed=valid and answer["status"]=="answered" and any(
                 c["document_id"] in case["relevant"] and case["expected"].lower() in c["quote"].lower() for c in answer["claims"])
-        rows.append({"query":case["query"],"pass":passed,"retrieved":[h["id"] for h in hits],
+        rows.append({"query":case["query"],"pass":passed and error is None,"model_error":error,"retrieved":[h["id"] for h in hits],
                      "answer":answer,"citation_valid":valid,**retrieval_metrics(hits,case["relevant"])})
     relevant=[r for r in rows if r["recall"] is not None]
-    return {"mode":"BM25 + extractive baseline","k":k,"passed":sum(r["pass"] for r in rows),"total":len(rows),
+    return {"mode":"BM25 + local model evidence selection" if model else "BM25 + extractive baseline","model":model,"k":k,"passed":sum(r["pass"] for r in rows),"total":len(rows),
             "recall_at_k":sum(r["recall"] for r in relevant)/len(relevant),
             "mrr":sum(r["reciprocal_rank"] for r in relevant)/len(relevant),
             "citation_validity":sum(r["citation_valid"] for r in rows)/len(rows),

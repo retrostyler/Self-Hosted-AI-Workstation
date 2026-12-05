@@ -26,7 +26,11 @@ def scan_text(source,path):
     findings=[]
     def add(node,rule,severity):
         # Stable across unrelated line shifts; do not emit source or secret values.
-        normalized=ast.dump(node,include_attributes=False)
+        if rule=="secret-literal":
+            targets=node.targets if isinstance(node,ast.Assign) else [node.target]
+            normalized="|".join(ast.dump(t,include_attributes=False) for t in targets)
+        else:
+            normalized=ast.dump(node,include_attributes=False)
         fp=hashlib.sha256((path+"|"+rule+"|"+normalized).encode()).hexdigest()[:20]
         findings.append({"path":path,"line":node.lineno,"rule":rule,"severity":severity,"message":RULES[rule],"fingerprint":fp})
     for node in ast.walk(tree):
